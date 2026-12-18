@@ -34,7 +34,7 @@ ${historyBlock()}<section><div class="row"><h2>Selected publications</h2><a clas
 function research(){
  const themes=[
   ['Neurophysiological biomarkers',[
-   ['Amplitude and frequency','Brain rhythms vary in strength and speed. I study how these two properties change with symptoms and treatment. In Parkinson’s disease, for example, I investigate what changes in the amplitude and frequency of beta rhythms reveal about the effects of medication.',36241667,37285747],
+   ['Amplitude and frequency','The amplitude and frequency of brain rhythms vary over time. I study how these variations relate to symptoms and treatment response. In Parkinson’s disease, for example, I investigate what changes in the amplitude and frequency of beta rhythms reveal about the effects of medication.',36241667,37285747],
    ['Spatial organisation','Where a signal is recorded matters. I map where different rhythms are strongest and how activity spreads through the brain during movement. These patterns may help identify where stimulation is most likely to improve a particular symptom.',41556550,36987385],
    ['From the clinic to the home','A signal that tracks medication effects in the clinic may also change with movement or sleep. I combine weeks of brain recordings from implanted devices with wearable sensor data and medication diaries to find out which biomarkers remain reliable in daily life.',42648906,40079832]
   ]],
