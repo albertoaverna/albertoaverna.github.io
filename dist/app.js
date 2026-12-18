@@ -52,7 +52,7 @@ function expertise(){
  ['Clinical research','I work with neurologists, neurosurgeons and engineers to design clinical studies, coordinate data collection and relate brain recordings to treatment outcomes.','M17 4H31V13H41V27H31V36H17V27H7V13H17Z']
  ];
  return `<section><small>Expertise</small><h1>From neural recordings to clinical studies</h1><div class="skills">${skills.map(([title,body,line])=>`<article><svg aria-hidden="true" viewBox="0 0 48 40"><path d="${line}"/></svg><h2>${title}</h2><p>${body}</p></article>`).join('')}</div></section>
- <section class="resource"><small>Open science</small><h2>SANTIA</h2><p>Our open-source MATLAB toolbox helps researchers identify and remove artefacts from extracellular neural recordings.</p><div class="profiles"><a href="https://github.com/IgnacioFabietti/SANTIAtoolbox">Explore the code</a><a href="${link(34283328)}">Read the paper</a><a href="#contact">Discuss a collaboration</a></div></section>`
+ <section class="resource"><small>Open tools</small><h2>Work in progress</h2></section>`
 }
 function publications(){
  page.innerHTML=`<section><small>Research archive</small><h1>Publications</h1>${profiles}<div class="tools"><input id="q" type="search" aria-label="Search papers" placeholder="Search by title, author, journal or PMID"><select id="year" aria-label="Publication year"><option value="">All years</option>${[...new Set(papers.map(p=>p[1]))].sort((a,b)=>b-a).map(y=>'<option>'+y+'</option>').join('')}</select><select id="order" aria-label="Sort by date"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></div><div id="count" tabindex="-1" aria-live="polite"></div><div class="pager"></div><div id="list"></div><div class="pager"></div></section>`;
@@ -78,14 +78,33 @@ function contact(){
 }
 function updates(){
  const feed='https://www.linkedin.com/in/albertoaverna/recent-activity/all/';
- const postUrl=urn=>'https://www.linkedin.com/feed/update/'+urn+'/';
- const items=linkedinPosts.map(([year,title,excerpt,urn],i)=>[year,title,excerpt,0,urn]).concat(news);
- return `<section><small>Research updates</small><h1>News</h1>
- <a class="textlink" href="${feed}">All activity on LinkedIn</a>
- <div class="news-list">${items.map(([year,title,excerpt,id,urn],i)=>`<article class="entry">${art(id||i+6)}
- <div><small>${esc(year)} · LinkedIn</small><h3>${esc(title)}</h3><p>${esc(excerpt)}</p>
- <div class="profiles"><a href="${esc(postUrl(urn))}">Read on LinkedIn</a>${id?'<a href="'+link(id)+'">View paper</a>':''}</div></div></article>`).join('')}</div></section>`
+ const items=linkedinPosts.map(([year,title,excerpt,urn])=>[year,title,excerpt,0,urn]).concat(news);
+ return `<section><small>Research updates</small><div class="row"><h1>News</h1>
+ <a class="textlink" href="${feed}">All activity on LinkedIn ↗</a></div>
+ <div class="news-list">${items.map(([year,title,excerpt,id,urn])=>{
+ const [photo,desc,credit]=postImages[urn]||[];
+ const url='https://www.linkedin.com/feed/update/'+urn+'/';
+ return `<article class="post">
+ <header class="post-top"><span class="in" aria-hidden="true">in</span><span>${esc(credit||'Alberto Averna')}</span><time>${esc(year)}</time></header>
+ ${photo?`<a href="${esc(url)}" class="post-media"><img referrerpolicy="no-referrer" src="${esc(photo)}" alt="${esc(desc)}"></a>`:''}
+ <div class="post-body"><h2>${esc(title)}</h2><p>${esc(excerpt)}</p></div>
+ <div class="post-links"><button data-post="${esc(urn)}">Show post</button><a href="${esc(url)}">LinkedIn ↗</a>${id?'<a href="'+link(id)+'">Paper ↗</a>':''}</div>
+ </article>`}).join('')}</div></section>`
 }
+page.addEventListener('error',e=>{if(e.target.matches?.('.post-media img'))e.target.parentElement.remove()},true);
+const postDialog=document.createElement('dialog');
+postDialog.setAttribute('aria-label','LinkedIn post');
+postDialog.className='post-dialog';
+document.body.append(postDialog);
+postDialog.onclick=e=>{if(e.target===postDialog||e.target.closest('button'))postDialog.close()};
+postDialog.onclose=()=>postDialog.replaceChildren();
+addEventListener('hashchange',()=>postDialog.close());
+page.addEventListener('click',e=>{
+ const urn=e.target.closest('[data-post]')?.dataset.post;
+ if(!/^urn:li:(activity|share|ugcPost):\d+$/.test(urn))return;
+ postDialog.innerHTML=`<div><a href="https://www.linkedin.com/feed/update/${urn}/" target="_blank" rel="noopener">Open on LinkedIn ↗</a><button aria-label="Close post">Close ×</button></div><iframe title="Original LinkedIn post" src="https://www.linkedin.com/embed/feed/update/${urn}" allowfullscreen></iframe>`;
+ postDialog.showModal()
+});
 function render(){
  let route=location.hash.slice(1)||'home';if(!['research','expertise','publications','news','contact'].includes(route))route='home';
  document.body.dataset.page=route;document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});

@@ -1,4 +1,4 @@
-const intro = "Decoding brain activity to understand and reshape neural circuits."
+const intro = "Understanding the brain’s language to develop personalised neurotechnologies."
 
 const bio = [
   "I’m a neuroengineer and neuroscientist with more than 10 years of experience in brain signal analysis, electrophysiology and neuromodulation.",
