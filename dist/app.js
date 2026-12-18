@@ -38,7 +38,7 @@ function research(){
   ['Personalising treatment','Two people with similar symptoms may respond differently to the same treatment. I study whether differences in brain activity can help clinicians tailor deep brain stimulation to each person.',36987385,39753562],
   ['Following symptoms in daily life','A clinic visit captures only a small part of someone’s day. I combine brain recordings with information from wearable devices to understand how symptoms, medication and sleep interact at home.',42648906,40079832]
  ];
- return `<section><small>Research &amp; innovation</small><h1>Personalising care for movement disorders</h1>
+ return `<section><small>Research &amp; innovation</small><h1>Towards a dialogue with the brain</h1>
  <div class="vision"><p class="lead">For someone living with Parkinson’s disease, a movement that feels effortless in the morning can become difficult just a few hours later.</p><p>My research focuses on understanding what the brain’s activity can tell us about these changes. My goal is to develop therapies that adapt to each person as their needs change throughout the day.</p></div>
  ${projects.map(([title,body,id,related])=>`<article class="entry"><div><h2>${title}</h2><p>${body}</p><div class="profiles"><a href="${link(id)}">Read the study</a><a href="${link(related)}">Related work</a></div></div>${art(id)}</article>`).join('')}</section>`
 }
