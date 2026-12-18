@@ -3,9 +3,9 @@ const intro = "Understanding the brain’s language to develop personalised neur
 const bio = [
   "I’m a neuroengineer and neuroscientist with more than 10 years of experience in brain signal analysis, electrophysiology and neuromodulation.",
 
-  "My research explores how the timing of electrical stimulation shapes the way brain circuits communicate. In experimental models of brain injury, I found that delivering stimulation in response to ongoing brain activity could change how distant regions of the cortex interact, even after stimulation had stopped.",
+  "I study how the brain coordinates movement and how this process changes in neurological disorders. What draws me to neuroengineering is the possibility of using the brain’s own signals to guide treatment.",
 
-  "At Bern University Hospital, I study how these principles can help personalise deep brain stimulation for people with Parkinson’s disease. As a senior postdoctoral researcher, I work with clinicians and engineers to understand how brain activity changes with movement, sleep and medication, and which of these changes tell us how well a treatment is working.",
+  "As a senior postdoctoral researcher at Bern University Hospital, I work with clinicians and engineers to develop deep brain stimulation that adapts to the changing needs of people with Parkinson’s disease.",
 
   "My goal is to learn how the brain encodes physiological and pathological states, so we can use that same language to interact with it through targeted stimulation and modulate pathological activity."
 ]
