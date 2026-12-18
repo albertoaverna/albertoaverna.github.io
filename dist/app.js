@@ -32,15 +32,19 @@ const home=()=>`<div class="identity">
 <div class="prose">${bio.map(t=>'<p>'+esc(t)+'</p>').join('')}</div></section></div>
 ${historyBlock()}<section><div class="row"><h2>Selected publications</h2><a class="textlink" href="#publications">Browse publications</a></div>${papers.filter(p=>[42648906,41556550,40079832].includes(+p[0])).map(p=>paper(p,true)).join('')}</section>`;
 function research(){
- const projects=[
-  ['Understanding movement','Reaching for a cup or taking the first step can become difficult in Parkinson’s disease. I study how the brain guides everyday movements and what changes when moving becomes harder.',41556550,36241667],
-  ['Learning to communicate with the brain','My work in neuroengineering explores how to use the brain’s own activity to guide stimulation. The aim is to develop technologies that recognise when support is needed and respond at the right time.',35220964,31832642],
-  ['Personalising treatment','Two people with similar symptoms may respond differently to the same treatment. I study whether differences in brain activity can help clinicians tailor deep brain stimulation to each person.',36987385,39753562],
-  ['Following symptoms in daily life','A clinic visit captures only a small part of someone’s day. I combine brain recordings with information from wearable devices to understand how symptoms, medication and sleep interact at home.',42648906,40079832]
+ const themes=[
+  ['Neurophysiological biomarkers',[
+   ['Amplitude and frequency','Brain rhythms vary in strength and speed. I study how these two properties change with symptoms and treatment. In Parkinson’s disease, for example, I investigate what changes in the amplitude and frequency of beta rhythms reveal about the effects of medication.',36241667,37285747],
+   ['Spatial organisation','Where a signal is recorded matters. I map where different rhythms are strongest and how activity spreads through the brain during movement. These patterns may help identify where stimulation is most likely to improve a particular symptom.',41556550,36987385],
+   ['From the clinic to the home','A signal that tracks medication effects in the clinic may also change with movement or sleep. I combine weeks of brain recordings from implanted devices with wearable sensor data and medication diaries to find out which biomarkers remain reliable in daily life.',42648906,40079832]
+  ]],
+  ['Closed-loop technologies',[
+   ['Using brain activity to guide stimulation','Closed-loop systems use feedback from the brain to adjust stimulation as a person’s needs change. My work connects experimental studies of how the brain responds to stimulation with the development of adaptive deep brain stimulation. The challenge is to decide which signals to follow, when to intervene and how much stimulation to deliver.',35220964,31832642]
+  ]]
  ];
  return `<section><small>Research &amp; innovation</small><h1>Towards a dialogue with the brain</h1>
- <div class="vision"><p class="lead">For someone living with Parkinson’s disease, a movement that feels effortless in the morning can become difficult just a few hours later.</p><p>My research focuses on understanding what the brain’s activity can tell us about these changes. My goal is to develop therapies that adapt to each person as their needs change throughout the day.</p></div>
- ${projects.map(([title,body,id,related])=>`<article class="entry"><div><h2>${title}</h2><p>${body}</p><div class="profiles"><a href="${link(id)}">Read the study</a><a href="${link(related)}">Related work</a></div></div>${art(id)}</article>`).join('')}</section>`
+ <div class="vision"><p class="lead">My research focuses on personalised neuromodulation for people with brain disorders.</p><p>I study how patterns of brain activity reflect symptoms and responses to treatment. My goal is to use these patterns as feedback to guide stimulation, tailoring therapy to each person and to changes in their condition over time.</p></div>
+ ${themes.map(([name,projects])=>`<h2 class="theme">${name}</h2>${projects.map(([title,body,id,related])=>`<article class="entry"><div><h3>${title}</h3><p>${body}</p><div class="profiles"><a href="${link(id)}">Read the study</a><a href="${link(related)}">Related work</a></div></div>${art(id)}</article>`).join('')}`).join('')}</section>`
 }
 function expertise(){
  const skills=[
