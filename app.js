@@ -33,13 +33,13 @@ const home=()=>`<div class="identity">
 ${historyBlock()}<section><div class="row"><h2>Selected publications</h2><a class="textlink" href="#publications">Browse publications</a></div>${papers.filter(p=>[42648906,41556550,40079832].includes(+p[0])).map(p=>paper(p,true)).join('')}</section>`;
 function research(){
  const projects=[
-  ['Neural dynamics and brain states','As a hand begins to move, where does activity change first? We recorded from several points along a single electrode and found that high-frequency activity travels through the subthalamic nucleus. The pattern varied with the motor response to medication.',41556550,36241667],
-  ['Closed-loop neuromodulation','During my doctoral research at the Italian Institute of Technology in Genoa and with colleagues at the University of Kansas Medical Center, I studied how the timing of stimulation affects distant cortical regions. In experimental models of brain injury, we used activity in one area to trigger stimulation in another and measured how the network responded.',35220964,31832642],
-  ['Personalised deep brain stimulation','The best place to stimulate can differ from person to person. By mapping neural activity around implanted electrodes, we found that the location of specific rhythms helped predict where stimulation would relieve rigidity.',36987385,39753562],
-  ['Digital biomarkers in everyday life','A change in brain activity can reflect medication, movement or sleep. We pair long-term recordings from implanted devices with wearable sensors and medication diaries to identify which signals track treatment throughout the day and how they change overnight.',42648906,40079832]
+  ['Understanding movement','Reaching for a cup or taking the first step can become difficult in Parkinson’s disease. I study how the brain guides everyday movements and what changes when moving becomes harder.',41556550,36241667],
+  ['Learning to communicate with the brain','My work in neuroengineering explores how to use the brain’s own activity to guide stimulation. The aim is to develop technologies that recognise when support is needed and respond at the right time.',35220964,31832642],
+  ['Personalising treatment','Two people with similar symptoms may respond differently to the same treatment. I study whether differences in brain activity can help clinicians tailor deep brain stimulation to each person.',36987385,39753562],
+  ['Following symptoms in daily life','A clinic visit captures only a small part of someone’s day. I combine brain recordings with information from wearable devices to understand how symptoms, medication and sleep interact at home.',42648906,40079832]
  ];
- return `<section><small>Research &amp; innovation</small><h1>Towards a dialogue with the brain</h1>
- <div class="vision"><p class="lead">The same pulse of stimulation can reach a circuit at rest, in motion or during sleep. How does its response depend on that moment?</p><p>My aim is to understand what the brain’s response to stimulation reveals about the state of its circuits. I want to use that information to personalise when, where and how we stimulate, as a person’s needs change throughout the day.</p></div>
+ return `<section><small>Research &amp; innovation</small><h1>Personalising care for movement disorders</h1>
+ <div class="vision"><p class="lead">For someone living with Parkinson’s disease, a movement that feels effortless in the morning can become difficult just a few hours later.</p><p>My research focuses on understanding what the brain’s activity can tell us about these changes. My goal is to develop therapies that adapt to each person as their needs change throughout the day.</p></div>
  ${projects.map(([title,body,id,related])=>`<article class="entry"><div><h2>${title}</h2><p>${body}</p><div class="profiles"><a href="${link(id)}">Read the study</a><a href="${link(related)}">Related work</a></div></div>${art(id)}</article>`).join('')}</section>`
 }
 function expertise(){
