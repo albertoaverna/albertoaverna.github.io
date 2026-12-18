@@ -1,36 +1,27 @@
 const $=s=>document.querySelector(s), page=$('#page'), link=id=>'https://pubmed.ncbi.nlm.nih.gov/'+id+'/',esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
-function draw(el){
- const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
- const d=Math.min(devicePixelRatio||1,2);el.width=w*d;el.height=h*d;
- const ctx=el.getContext('2d');ctx.scale(w*d/480,h*d/260);
- const k=Number(el.dataset.seed),{sin,cos,exp}=Math;
- for(let j=0;j<2;j++){
- const color=j?'255,145,51':'44,170,255';
- for(let i=0;i<32;i++){
- ctx.beginPath();
- for(let x=0;x<=480;x++){
- const u=x/480, t=i/31, a=exp(-(((u-.52)/.34)**2));
- const y=130+a*(sin(u*(10+k%8)+k*.4+3*t+j*2)*64+cos(21*u-3*t+k)*26+47*(t-.5))+13*sin(u*12+2*t);
- ctx.lineTo(x,y)
- }
- ctx.strokeStyle='rgba('+color+','+(i===12?1:.33)+')';ctx.lineWidth=i===12?3:1;ctx.shadowBlur=i===12?12:0;ctx.shadowColor='rgb('+color+')';ctx.stroke()
- }
- }
+function art(id){
+ const f=figures[id];
+ if(!f)return '';
+ const p=papers.find(r=>r[0]===id);
+ const credit=f.source&&p?`<figcaption><a href="${esc(f.source)}">Fig. ${f.number} · ${esc(p[4].split(',')[0])} et al. (${p[1]})</a> · <a href="https://creativecommons.org/licenses/${f.license}/4.0/">CC ${f.license.toUpperCase()} 4.0</a></figcaption>`:'';
+ return `<figure><button class="zoom" data-img="${id}" aria-label="Enlarge methods figure for PMID ${id}"><img loading="lazy" src="${esc(f.src)}" alt="${esc(f.alt)}"><span aria-hidden="true">⤢</span></button>${credit}</figure>`
 }
-function redraw(){document.querySelectorAll('canvas').forEach(draw)}
-let timer;addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(redraw,120)});
-const art=id=>'<div class="pic">'+(figures[id]?'<img loading="lazy" src="'+esc(figures[id].src)+'" alt="'+esc(figures[id].alt)+'">':'<canvas aria-hidden="true" data-seed="'+id%29+'"></canvas>')+'</div>';
-function editor(id){
- if(!settings.preview||location.hash!=='#publications')return '';
- return `<details lang="it"><summary>Prova una figura · PMID ${id}</summary><input aria-label="Immagine per ${id}" type="file" accept="image/png,image/jpeg,image/webp"><p>Anteprima solo locale. Per conservarla su GitHub aggiungi il file in dist/figures/ con il nome ${id}.png, .jpg o .webp.</p></details>`
-}
-page.addEventListener('change',e=>{
- if(e.target.type!=='file')return;
- const f=e.target.files[0];if(!f||!['image/png','image/jpeg','image/webp'].includes(f.type))return;
- const im=new Image();im.alt='Anteprima locale';im.onload=()=>URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(f);e.target.closest('article').querySelector('.pic').replaceChildren(im)
+const viewer=document.createElement('dialog');
+viewer.setAttribute('aria-label','Methods figure');
+document.body.append(viewer);
+viewer.onclick=e=>{if(e.target===viewer||e.target.closest('button'))viewer.close()};
+page.addEventListener('click',e=>{
+ const b=e.target.closest('button.zoom');if(!b)return;
+ const f=figures[b.dataset.img];
+ viewer.innerHTML=`<button aria-label="Close figure">Close ×</button><a href="${esc(f.src)}" target="_blank" rel="noopener"><img src="${esc(f.src)}" alt="${esc(f.alt)}"></a><p>${esc(f.alt)}</p>${b.parentElement.querySelector('figcaption')?.outerHTML||''}`;
+ viewer.showModal()
 });
-const paper=([id,y,j,t,a])=>'<article class="entry">'+art(id)+'<div><small>'+y+' &nbsp; / &nbsp; '+esc(j)+'</small><h3><a href="'+link(id)+'">'+esc(t)+'</a></h3>'+(a?'<p>'+esc(a).replace(/\bAverna A\b/g,'<strong>Averna A</strong>')+'</p>':'')+'<a href="'+link(id)+'">View on PubMed</a>'+editor(id)+'</div></article>';
+addEventListener('hashchange',()=>viewer.close());
+function historyBlock(){
+ return '<section class="history">'+Object.entries(timeline).map(([heading,items])=>`<div><h2>${esc(heading)}</h2><ol>${items.map(([year,title,place,location])=>`<li><small>${esc(year)}</small><h3>${esc(title)}</h3><p>${esc(place)}</p><p>${esc(location)}</p></li>`).join('')}</ol></div>`).join('')+'</section>'
+}
+const paper=([id,y,j,t,a],featured=false)=>`<article class="entry">${art(id)}<div><small>${y} &nbsp; / &nbsp; ${esc(j)}</small><h3><a href="${link(id)}">${esc(t)}</a></h3>${featured?'<p class="finding">'+esc(highlights[id])+'</p>':''}<p>${esc(a).replace(/\bAverna A\b/g,'<strong>Averna A</strong>')}</p><a href="${link(id)}">View on PubMed</a></div></article>`;
 const profiles='<div class="profiles"><a href="https://orcid.org/0000-0001-9738-1281">ORCID</a><a href="https://www.scopus.com/authid/detail.uri?authorId=57219912392">Scopus</a><a href="https://pubmed.ncbi.nlm.nih.gov/?term=Averna+Alberto%5BFull+Author+Name%5D">PubMed</a><a href="https://www.researchgate.net/profile/Alberto_Averna">ResearchGate</a></div>';
 const home=()=>`<div class="identity">
 <h1>ALBERTO AVERNA, <span>PhD</span></h1>
@@ -39,9 +30,30 @@ const home=()=>`<div class="identity">
 <section class="welcome"><p>${esc(intro)}</p><div class="actions"><a class="cta" href="#research">Explore research</a><a class="cta secondary" href="#publications">Publications</a></div></section>
 <div class="band"><section><div><img class="portrait" width="176" height="176" src="alberto-averna.jpg" alt="Alberto Averna"><small>About me</small><h2>Learning the brain’s language</h2>${profiles}</div>
 <div class="prose">${bio.map(t=>'<p>'+esc(t)+'</p>').join('')}</div></section></div>
-<section><div class="row"><h2>Selected publications</h2><a class="textlink" href="#publications">Browse publications</a></div>${papers.filter(p=>[42648906,41556550,40079832].includes(+p[0])).map(paper).join('')}</section>`;
-function research(){return `<section><small>Research</small><h1>From signals to stimulation</h1><div class="cover"><img src="cover.jpg" width="1400" height="350" alt="From neural recordings to personalised stimulation"></div><div class="split" style="width:100%"><div class="lead">How can a stimulator tell when someone needs more or less stimulation?</div><div class="prose"><p>Brain activity changes as we move, rest and sleep. I study how to distinguish these everyday changes from those linked to symptoms or medication.</p><p>I combine recordings from implanted devices with measures of movement, muscle activity and sleep, both in the clinic and at home.</p></div></div>
-${[['Adaptive deep brain stimulation','I study which changes in brain activity could help a stimulator adjust to a person’s changing needs throughout the day.',40079832],['Neural dynamics of movement','I investigate how activity spreads through the subthalamic nucleus during movement and how these patterns relate to motor symptoms.',41556550],['Sleep and everyday life','I combine long-term recordings from implanted devices with wearable data to understand how sleep alters signals used to guide stimulation.',42648906]].map(([t,p,id])=>'<article class="entry">'+art(id)+'<div><h3>'+t+'</h3><p>'+p+'</p><a href="'+link(id)+'">Read the study</a></div></article>').join('')}</section>`}
+${historyBlock()}<section><div class="row"><h2>Selected publications</h2><a class="textlink" href="#publications">Browse publications</a></div>${papers.filter(p=>[42648906,41556550,40079832].includes(+p[0])).map(p=>paper(p,true)).join('')}</section>`;
+function research(){
+ const projects=[
+  ['Neural dynamics and brain states','As a hand begins to move, where does activity change first? We recorded from several points along a single electrode and found that high-frequency activity travels through the subthalamic nucleus. The pattern varied with the motor response to medication.',41556550,36241667],
+  ['Closed-loop neuromodulation','During my doctoral research at the Italian Institute of Technology in Genoa and with colleagues at the University of Kansas Medical Center, I studied how the timing of stimulation affects distant cortical regions. In experimental models of brain injury, we used activity in one area to trigger stimulation in another and measured how the network responded.',35220964,31832642],
+  ['Personalised deep brain stimulation','The best place to stimulate can differ from person to person. By mapping neural activity around implanted electrodes, we found that the location of specific rhythms helped predict where stimulation would relieve rigidity.',36987385,39753562],
+  ['Digital biomarkers in everyday life','A change in brain activity can reflect medication, movement or sleep. We pair long-term recordings from implanted devices with wearable sensors and medication diaries to identify which signals track treatment throughout the day and how they change overnight.',42648906,40079832]
+ ];
+ return `<section><small>Research &amp; innovation</small><h1>Towards a dialogue with the brain</h1>
+ <div class="vision"><p class="lead">The same pulse of stimulation can reach a circuit at rest, in motion or during sleep. How does its response depend on that moment?</p><p>My aim is to understand what the brain’s response to stimulation reveals about the state of its circuits. I want to use that information to personalise when, where and how we stimulate, as a person’s needs change throughout the day.</p></div>
+ ${projects.map(([title,body,id,related])=>`<article class="entry"><div><h2>${title}</h2><p>${body}</p><div class="profiles"><a href="${link(id)}">Read the study</a><a href="${link(related)}">Related work</a></div></div>${art(id)}</article>`).join('')}</section>`
+}
+function expertise(){
+ const skills=[
+ ['Electrophysiology','I record single neurons and populations of neurons, combining local field potentials with EEG, muscle activity and movement measurements.','M2 20h9l5-11 6 23 5-17 4 5h15'],
+ ['Signal processing','I develop algorithms in MATLAB and R to separate neural rhythms from noise and measure how their amplitude, frequency and timing change.','M2 21Q7 1 12 21T22 21T32 21T42 21'],
+ ['Computational neuroscience','I use statistical modelling and machine learning to identify behavioural states and test whether neural signals predict changes in symptoms.','M6 9L24 32 42 9 6 9M24 32V9M6 9V32H42V9'],
+ ['Neurotechnology','I design closed-loop stimulation experiments and work with sensing-enabled implants to investigate which neural signals can guide deep brain stimulation.','M9 10A16 16 0 1 0 35 8L29 4M29 4L30 15M16 21H22L26 15L30 22H35'],
+ ['Digital health','I align wearable sensor data, diaries and long-term brain recordings to track movement, sleep and medication cycles outside the clinic.','M17 9V2H31V9M17 31V38H31V31M12 9H36V31H12ZM17 21H21L24 15L27 24L31 20'],
+ ['Clinical research','I work with neurologists, neurosurgeons and engineers to design clinical studies, coordinate data collection and relate brain recordings to treatment outcomes.','M17 4H31V13H41V27H31V36H17V27H7V13H17Z']
+ ];
+ return `<section><small>Expertise</small><h1>From neural recordings to clinical studies</h1><div class="skills">${skills.map(([title,body,line])=>`<article><svg aria-hidden="true" viewBox="0 0 48 40"><path d="${line}"/></svg><h2>${title}</h2><p>${body}</p></article>`).join('')}</div></section>
+ <section class="resource"><small>Open science</small><h2>SANTIA</h2><p>Our open-source MATLAB toolbox helps researchers identify and remove artefacts from extracellular neural recordings.</p><div class="profiles"><a href="https://github.com/IgnacioFabietti/SANTIAtoolbox">Explore the code</a><a href="${link(34283328)}">Read the paper</a><a href="#contact">Discuss a collaboration</a></div></section>`
+}
 function publications(){
  page.innerHTML=`<section><small>Research archive</small><h1>Publications</h1>${profiles}<div class="tools"><input id="q" type="search" aria-label="Search papers" placeholder="Search by title, author, journal or PMID"><select id="year" aria-label="Publication year"><option value="">All years</option>${[...new Set(papers.map(p=>p[1]))].sort((a,b)=>b-a).map(y=>'<option>'+y+'</option>').join('')}</select><select id="order" aria-label="Sort by date"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></div><div id="count" tabindex="-1" aria-live="polite"></div><div class="pager"></div><div id="list"></div><div class="pager"></div></section>`;
  function update(n=1){
@@ -49,13 +61,13 @@ function publications(){
   if($('#order').value==='asc')rows.reverse();
   const start=(n-1)*8, end=Math.min(start+8,rows.length), total=Math.ceil(rows.length/8);
   $('#count').textContent=rows.length?(start+1)+'–'+end+' of '+rows.length+' papers':'0 papers';
-  $('#list').innerHTML=rows.slice(start,end).map(paper).join('')||'<p>No papers found. Try a different term or year.</p>';
+  $('#list').innerHTML=rows.slice(start,end).map(p=>paper(p)).join('')||'<p>No papers found. Try a different term or year.</p>';
   const btn=(i,label)=>'<button aria-label="Page '+i+'" data-n="'+i+'" '+(i===n?'aria-current="page"':i<1||i>total?'disabled':'')+'>'+label+'</button>';
   for(const bar of page.querySelectorAll('.pager')){
    bar.innerHTML=total>1?btn(n-1,'←')+Array.from({length:total},(_,k)=>btn(k+1,k+1)).join('')+btn(n+1,'→'):'';
    bar.onclick=e=>{if(e.target.dataset.n){update(+e.target.dataset.n);$('#count').focus({preventScroll:true});$('#count').scrollIntoView()}}
   }
-  redraw()
+  
  }
  $('#q').oninput=$('#year').onchange=$('#order').onchange=()=>update();update()
 }
@@ -75,9 +87,9 @@ function updates(){
  <div class="profiles"><a href="${esc(postUrl(urn))}">Read on LinkedIn</a>${id?'<a href="'+link(id)+'">View paper</a>':''}</div></div></article>`).join('')}</div></section>`
 }
 function render(){
- let route=location.hash.slice(1)||'home';if(!['research','publications','news','contact'].includes(route))route='home';
+ let route=location.hash.slice(1)||'home';if(!['research','expertise','publications','news','contact'].includes(route))route='home';
  document.body.dataset.page=route;document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  document.title='Alberto Averna, PhD | '+(route==='home'?'Neuroengineering':route[0].toUpperCase()+route.slice(1));
- if(route==='publications')publications();else if(route==='contact')contact();else if(route==='news')page.innerHTML=updates();else page.innerHTML=route==='home'?home():research();redraw();scrollTo(0,0)
+ if(route==='publications')publications();else if(route==='contact')contact();else if(route==='news')page.innerHTML=updates();else page.innerHTML=route==='home'?home():route==='expertise'?expertise():research();;scrollTo(0,0)
 }
 addEventListener('hashchange',render);render()

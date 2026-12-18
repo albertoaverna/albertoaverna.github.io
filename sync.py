@@ -1,5 +1,5 @@
 """Build a static PubMed index and map owner-provided images by PMID."""
-import json, time, re, os, sys, urllib.parse, urllib.request, datetime
+import hashlib, json, time, re, os, sys, urllib.parse, urllib.request, datetime
 from pathlib import Path
 from xml.etree import ElementTree as ET
 root=Path(__file__).resolve().parent
@@ -57,9 +57,14 @@ def build(rows):
     src=src.split('const figures=')[0]
     src=src.replace('const linkedinPosts=[];', 'const linkedinPosts='+json.dumps(fetch_posts())+';')
     figures={}
+    credits=json.loads((root/'methods.json').read_text())
     for path in sorted((dist/'figures').iterdir()):
         if path.suffix.lower() in ['.png','.jpg','.jpeg','.webp'] and path.stem.isdigit():
             if path.stem in figures:raise ValueError('Duplicate figure '+path.stem)
+            original=credits.get(path.stem)
+            if original and original['sha']==hashlib.sha256(path.read_bytes()).hexdigest():
+                figures[path.stem]={k:v for k,v in original.items() if k!='sha'}
+                continue
             alt=path.with_suffix('.txt')
             figures[path.stem]={'src':'figures/'+path.name,'alt':alt.read_text().strip() if alt.exists() else 'Illustration for PMID '+path.stem}
     src+='const figures='+json.dumps(figures)+';\n'

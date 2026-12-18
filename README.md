@@ -6,16 +6,16 @@
 
 Sul ramo master aprire il file, scegliere la matita, modificare solo il testo tra virgolette e scegliere Commit changes. Verificare la pubblicazione in Actions. Per le immagini usare Add file → Upload files nella cartella prevista.
 
-- dist/profile.js contiene la frase di apertura e i paragrafi della biografia.
+- dist/profile.js contiene la frase di apertura, la biografia, le due timeline e le sintesi dei tre articoli.
 - dist/data.js contiene email e news.
-- dist/app.js contiene i testi di Research, i titoli e i tre PMID in evidenza nella home.
+- dist/app.js contiene i testi di Research ed Expertise, i titoli e i tre PMID in evidenza nella home.
 - dist/alberto-averna.jpg e dist/cover.jpg sono ritratto e copertina. Per sostituirli mantenere nome e proporzioni.
-- dist/style.css contiene colori e caratteri. Le onde nelle schede sono illustrazioni sintetiche.
+- dist/style.css contiene colori e caratteri.
 - dist/publications.js è una copia generata. Per intervenire sull’elenco usare pubmed.json.
 - Per vedere una copia locale eseguire `python3 -m http.server 8000 -d dist` e aprire http://localhost:8000/.
 
 ## Pubblicazioni e immagini
-Ogni lunedì alle 05.17 UTC e a ogni push su master, sync.py cerca il nome completo e ORCID su PubMed, unisce gli ID inclusi ed esclude quelli in exclude di pubmed.json. Controllare periodicamente omonimie o lavori indicizzati con sole iniziali. Se i dati mancano, la build si ferma prima della pubblicazione. L'indice è generato nell'artefatto senza modificare il ramo. Eseguire sync.py solo in una copia di build.
+Ogni lunedì alle 05.17 UTC e a ogni push su master, sync.py cerca il nome completo e ORCID su PubMed, unisce gli ID inclusi ed esclude quelli in exclude di pubmed.json. Controllare periodicamente omonimie o lavori indicizzati con sole iniziali. Se i dati mancano, la build si ferma prima della pubblicazione. Il sito generato viene pubblicato nel ramo gh-pages. Eseguire sync.py solo in una copia di build.
 
 Per aggiungere una figura caricare tramite GitHub in dist/figures un PNG, JPEG o WebP con il PMID come nome, per esempio 42648906.png. Un solo file per articolo. Aggiungere 42648906.txt per il testo alternativo in inglese. Usare materiale pubblicabile senza dati identificativi. Per aggiornare le news aggiungere un elemento in testa a news in dist/data.js con anno, titolo, sintesi, PMID (oppure 0) e identificativo del post, ad esempio 'urn:li:activity:7500124794017710080'.
 
@@ -29,3 +29,7 @@ I quattro contenuti selezionati e il link alle attività sono disponibili senza 
 In Settings → Secrets and variables → Actions impostare LINKEDIN_TOKEN come repository secret OAuth, LINKEDIN_AUTHOR come variabile nel formato urn:li:person:ID e LINKEDIN_VERSION come variabile per una versione supportata dell’API (default 202606). Non inserire il token nel codice. Rinnovarlo quando scade. Riferimento https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api
 
 A ogni build si aggiungono ai quattro contenuti fissi fino a otto estratti di post pubblici personali con testo dal 18 dicembre 2026. L’integrazione ignora gli annunci e le condivisioni disabilitate. In assenza di autorizzazione o in caso di errore restano i contenuti fissi. Se un post viene ritirato, rimuovere la relativa scheda manuale e rilanciare il workflow. Verificare periodicamente le esecuzioni pianificate nella scheda Actions.
+
+## Figure dei metodi
+
+Le figure pubblicate sono originali non modificate. Ogni scheda rimanda alla figura su PubMed Central e alla sua licenza. Per i riferimenti vedere methods.json, che associa il PMID alla fonte e alla firma SHA-256 del file. Per aggiungere nuove figure scegliere lo schema metodologico dopo aver letto la didascalia. Il numero della figura varia da articolo ad articolo. Per articoli privi di figura metodologica la scheda resta testuale. Le immagini con licenza CC BY-NC-ND sono incluse per uso accademico non commerciale e non rientrano nella licenza del codice.
