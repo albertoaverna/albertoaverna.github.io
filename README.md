@@ -1,6 +1,6 @@
 # Alberto Averna, PhD
 
-[Website](https://averna7.github.io/) · [Publications](https://averna7.github.io/#publications) · [Actions](https://github.com/Averna7/Averna7.github.io/actions)
+[Website](https://albertoaverna.github.io/) · [Publications](https://albertoaverna.github.io/#publications) · [Actions](https://github.com/albertoaverna/albertoaverna.github.io/actions)
 
 ## Aggiornare il sito da GitHub
 
