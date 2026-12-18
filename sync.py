@@ -74,5 +74,12 @@ def build(rows):
         if urllib.parse.urlsplit(endpoint).scheme!='https':raise ValueError('Expected HTTPS contact form URL')
         src=src.replace("endpoint:''",'endpoint:'+json.dumps(endpoint))
     (dist/'data.js').write_text(src)
+    # Give changed assets a fresh URL, even for returning visitors.
+    index=dist/'index.html'
+    html=index.read_text()
+    for asset in ('profile.js','data.js','publications.js','app.js','style.css'):
+        version=hashlib.sha256((dist/asset).read_bytes()).hexdigest()[:12]
+        html=re.sub('"'+re.escape(asset)+r'(?:\?v=[a-f0-9]+)?"','"'+asset+'?v='+version+'"',html)
+    index.write_text(html)
     print(len(rows),'papers,',len(figures),'figures')
 if __name__=='__main__':build(fetch())
