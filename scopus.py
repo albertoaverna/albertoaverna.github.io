@@ -50,6 +50,34 @@ def parse(data):
                          h=count("h-index")))
 
 
+def diagnose(exc, headers):
+    # Never print response bodies, request headers or credentials.
+    try:
+        body = exc.read(8192).upper()
+    except OSError:
+        body = b""
+    codes = ("AUTHENTICATION_ERROR", "AUTHORIZATION_ERROR", "INVALID_API_KEY",
+             "INVALID_APIKEY", "API_KEY_INVALID", "INSUFFICIENT_ENTITLEMENTS",
+             "QUOTA_EXCEEDED", "INVALID_INPUT")
+    code = next((c for c in codes if c.encode() in body), "UNSPECIFIED")
+    print(f"::warning::Scopus HTTP {exc.code} for METRICS ({code}).")
+    if exc.code not in (401, 403) or code in ("AUTHENTICATION_ERROR", "INVALID_API_KEY",
+                                               "INVALID_APIKEY", "API_KEY_INVALID"):
+        return
+    # A successful basic request distinguishes profile access from metrics entitlement.
+    try:
+        req = urllib.request.Request(URL.split("?")[0]+"?view=LIGHT", headers=headers)
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=15) as response:
+            result = json.load(response)["author-retrieval-response"]
+            profile = result[0] if isinstance(result, list) else result
+            if "coredata" in profile:
+                print("Scopus LIGHT accessible. Check METRICS entitlement for this network.")
+    except urllib.error.HTTPError as error:
+        print(f"Scopus LIGHT HTTP {error.code}.")
+    except Exception:
+        print("Scopus LIGHT diagnostic unavailable.")
+
+
 def refresh():
     key = os.getenv("SCOPUS_API_KEY","").strip()
     row = None
@@ -63,7 +91,7 @@ def refresh():
                 row = parse(json.load(response))
             print("Scopus metrics updated.")
         except urllib.error.HTTPError as exc:
-            print(f"::warning::Scopus HTTP {exc.code}. Check API access to Author Retrieval METRICS.")
+            diagnose(exc, headers)
         except Exception as exc:
             print(f"::warning::Scopus refresh failed ({type(exc).__name__}).")
     else:
