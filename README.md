@@ -38,6 +38,6 @@ Le figure pubblicate sono originali non modificate. Ogni scheda rimanda alla fig
 
 A ogni pubblicazione sync.py esegue build.cjs con Node.js per generare le pagine HTML, gli URL canonici, i dati strutturati, robots.txt e sitemap.xml. Modificare i sorgenti su master. I vecchi collegamenti con # continuano a funzionare. La mappa del sito è disponibile su https://albertoaverna.github.io/sitemap.xml.
 
-## Scopus author metrics
+## OpenAlex
 
-The Monday deployment refreshes document count, citations and h-index for Scopus author 57219912392. Set SCOPUS_API_KEY in Settings → Secrets and variables → Actions → New repository secret. If Elsevier requires an institutional token for off-campus access, store it as SCOPUS_INST_TOKEN. Keep both out of the source code. Run Actions → Update PubMed and publish Pages → Run workflow for an immediate refresh. The Scopus step reports access errors separately. Only validated counts and their retrieval date reach Pages. On errors the previous dated snapshot is retained if available. Without a snapshot the site links directly to Scopus. PubMed counts refer only to the separate publication archive.
+Il lunedì, a ogni pubblicazione e su avvio manuale, openalex.py legge il profilo A5087220123 tramite ORCID 0000-0001-9738-1281. Il sito mostra works_count, cited_by_count, summary_stats.h_index e la data di aggiornamento del profilo. In caso di errore conserva la copia valida più recente. Per aggiornare subito usare Actions → Update PubMed and publish Pages → Run workflow. L’elenco degli articoli proviene da PubMed e può avere una consistenza diversa. Scopus rimane tra i collegamenti esterni.

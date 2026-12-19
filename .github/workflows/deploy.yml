@@ -16,15 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Read last published Scopus metrics
+      - name: Read last published OpenAlex metrics
         run: |
           git fetch --depth=1 origin gh-pages
-          git show FETCH_HEAD:scopus.json > previous-scopus.json 2>/dev/null || rm -f previous-scopus.json
-      - name: Update Scopus author metrics
-        run: python3 scopus.py
-        env:
-          SCOPUS_API_KEY: ${{ secrets.SCOPUS_API_KEY }}
-          SCOPUS_INST_TOKEN: ${{ secrets.SCOPUS_INST_TOKEN }}
+          git show FETCH_HEAD:openalex.json > previous-openalex.json 2>/dev/null || rm -f previous-openalex.json
+      - name: Update OpenAlex author metrics
+        run: python3 openalex.py
       - run: python3 sync.py
         env:
           LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}

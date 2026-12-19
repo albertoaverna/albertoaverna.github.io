@@ -26,11 +26,11 @@ function historyBlock(){
 const paper=([id,y,j,t,a],featured=false)=>`<article class="entry">${art(id)}<div><small>${y} &nbsp; / &nbsp; ${esc(j)}</small><h3><a href="${link(id)}">${esc(t)}</a></h3>${featured?'<p class="finding">'+esc(highlights[id])+'</p>':''}<p>${esc(a).replace(/\bAverna A\b/g,'<strong>Averna A</strong>')}</p><a href="${link(id)}">View on PubMed</a></div></article>`;
 const profiles='<div class="profiles"><a href="https://orcid.org/0000-0001-9738-1281">ORCID</a><a href="https://www.scopus.com/authid/detail.uri?authorId=57219912392">Scopus</a><a href="https://pubmed.ncbi.nlm.nih.gov/?term=Averna+Alberto%5BFull+Author+Name%5D">PubMed</a><a href="https://www.researchgate.net/profile/Alberto_Averna">ResearchGate</a></div>';
 function authorMetrics(){
- const url='https://www.scopus.com/authid/detail.uri?authorId=57219912392';
- if(typeof scopusStats==='undefined')return '<a class="metric-link" href="'+url+'">View citation metrics on Scopus ↗</a>';
- const {documents,citations,h,date}=scopusStats;
+ const url='https://openalex.org/A5087220123';
+ if(typeof openAlexStats==='undefined')return '<a class="metric-link" href="'+url+'">View citation metrics on OpenAlex ↗︎</a>';
+ const {works,citations,h,date}=openAlexStats;
  const stamp=new Date(date+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
- return `<aside class="metrics" aria-label="Scopus author metrics"><dl>${[[documents,'Documents'],[citations,'Citations'],[h,'h-index']].map(([value,title])=>`<div><dt>${title}</dt><dd>${value.toLocaleString('en-GB')}</dd></div>`).join('')}</dl><div><a class="metric-link" href="${url}">Scopus ↗</a><time datetime="${date}">Updated ${stamp}</time></div></aside>`;
+ return `<aside class="metrics" aria-label="OpenAlex author metrics"><dl>${[[works,'Works'],[citations,'Citations'],[h,'h-index']].map(([value,title])=>`<div><dt>${title}</dt><dd>${value.toLocaleString('en-GB')}</dd></div>`).join('')}</dl><div><a class="metric-link" href="${url}">OpenAlex ↗︎</a><time datetime="${date}">Updated ${stamp}</time></div></aside>`;
 }
 const home=()=>`<div class="identity">
 <h1>Alberto Averna<span>, PhD</span></h1>
@@ -97,7 +97,7 @@ const pubPath=n=>n===1?'/publications/':'/publications/page/'+n+'/';
 function publicationMarkup(n){
  const start=(n-1)*8, end=Math.min(start+8,papers.length);
  const pages=Array.from({length:Math.ceil(papers.length/8)},(_,i)=>'<a href="'+pubPath(i+1)+'" '+(i+1===n?'aria-current="page"':'')+'>'+(i+1)+'</a>').join(' ');
- return `<section><small>Research archive</small><h1>Publications</h1>${typeof scopusStats==='undefined'?profiles.replace('>Scopus</a>','>Scopus metrics ↗</a>'):profiles+authorMetrics()}<div class="tools"><input id="q" type="search" aria-label="Search papers" placeholder="Search by title, author, journal or PMID"><select id="year" aria-label="Publication year"><option value="">All years</option>${[...new Set(papers.map(p=>p[1]))].sort((a,b)=>b-a).map(y=>'<option>'+y+'</option>').join('')}</select><select id="order" aria-label="Sort by date"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></div><div id="count" tabindex="-1" aria-live="polite">${start+1}–${end} of ${papers.length} papers</div><div class="pager">${pages}</div><div id="list">${papers.slice(start,end).map(r=>paper(r)).join('')}</div><div class="pager">${pages}</div></section>`;
+ return `<section><small>Research archive</small><h1>Publications</h1>${profiles}${authorMetrics()}<div class="tools"><input id="q" type="search" aria-label="Search papers" placeholder="Search by title, author, journal or PMID"><select id="year" aria-label="Publication year"><option value="">All years</option>${[...new Set(papers.map(p=>p[1]))].sort((a,b)=>b-a).map(y=>'<option>'+y+'</option>').join('')}</select><select id="order" aria-label="Sort by date"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></div><div id="count" tabindex="-1" aria-live="polite">${start+1}–${end} of ${papers.length} papers</div><div class="pager">${pages}</div><div id="list">${papers.slice(start,end).map(r=>paper(r)).join('')}</div><div class="pager">${pages}</div></section>`;
 }
 function publications(initial=1){
  page.innerHTML=publicationMarkup(initial);
