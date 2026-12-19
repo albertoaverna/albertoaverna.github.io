@@ -73,6 +73,10 @@ def build(rows):
     if endpoint:
         if urllib.parse.urlsplit(endpoint).scheme!='https':raise ValueError('Expected HTTPS contact form URL')
         src=src.replace("endpoint:''",'endpoint:'+json.dumps(endpoint))
+    snapshot = dist/'scopus.json'
+    if snapshot.exists():
+        from scopus import validate
+        src+='const scopusStats='+json.dumps(validate(json.loads(snapshot.read_text())))+';\n'
     (dist/'data.js').write_text(src)
     # Give changed assets a fresh URL, even for returning visitors.
     index=dist/'index.html'

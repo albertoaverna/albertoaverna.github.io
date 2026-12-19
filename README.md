@@ -37,3 +37,7 @@ Le figure pubblicate sono originali non modificate. Ogni scheda rimanda alla fig
 ## Pagine e indicizzazione
 
 A ogni pubblicazione sync.py esegue build.cjs con Node.js per generare le pagine HTML, gli URL canonici, i dati strutturati, robots.txt e sitemap.xml. Modificare i sorgenti su master. I vecchi collegamenti con # continuano a funzionare. La mappa del sito è disponibile su https://albertoaverna.github.io/sitemap.xml.
+
+## Scopus author metrics
+
+The Monday deployment refreshes document count, citations and h-index for Scopus author 57219912392. Set SCOPUS_API_KEY in Settings → Secrets and variables → Actions → New repository secret. If Elsevier requires an institutional token for off-campus access, store it as SCOPUS_INST_TOKEN. Keep both out of the source code. Run Actions → Update PubMed and publish Pages → Run workflow for an immediate refresh. The Scopus step reports access errors separately. Only validated counts and their retrieval date reach Pages. On errors the previous dated snapshot is retained if available. Without a snapshot the site links directly to Scopus. PubMed counts refer only to the separate publication archive.
