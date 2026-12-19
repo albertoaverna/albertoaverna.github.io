@@ -166,3 +166,22 @@ nav a:last-child{padding:6px 0}
 
 .pager a{display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;width:clamp(36px,10vw,44px);aspect-ratio:1;font-size:1rem}
 .pager a[aria-current],.pager a:hover{background:var(--accent);color:var(--bg);text-decoration:none}
+[data-page=research] .journey{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5vw}
+[data-page=research] .journey h3{margin:12px 0 22px}
+.journey p:last-child{margin-bottom:0}
+.journey .plates figcaption a{font-size:.9rem;line-height:1.7}
+.journey .plates .profiles{margin-top:14px}
+.spatial-pair{display:grid;grid-template-columns:1fr 1.35fr;gap:16px}
+.spatial-pair .zoom{height:clamp(225px,23vw,340px)}
+.spatial-pair .zoom img{height:100%}
+@media(max-width:1000px){
+ [data-page=research] .journey{display:block;padding:32px 0}
+ .journey .plates{margin:26px auto 0;max-width:680px}
+ .spatial-pair .zoom{height:clamp(240px,40vw,355px)}
+}
+@media(max-width:540px){
+ .spatial-pair{grid-template-columns:1fr}
+ .spatial-pair .zoom{height:auto}
+ .spatial-pair .zoom img{height:auto}
+}
+.journey p{max-width:100%}
