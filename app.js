@@ -9,12 +9,12 @@ function art(id){
 }
 if(page){
 const viewer=document.createElement('dialog');
-viewer.setAttribute('aria-label','Methods figure');
+viewer.setAttribute('aria-label','Scientific figure');
 document.body.append(viewer);
 viewer.onclick=e=>{if(e.target===viewer||e.target.closest('button'))viewer.close()};
 page.addEventListener('click',e=>{
  const b=e.target.closest('button.zoom');if(!b)return;
- const f=figures[b.dataset.img];
+ const img=b.querySelector('img');const f={src:img.src,alt:img.alt};
  viewer.innerHTML=`<button aria-label="Close figure">Close ×</button><a href="${esc(f.src)}" target="_blank" rel="noopener"><img src="${esc(f.src)}" alt="${esc(f.alt)}"></a><p>${esc(f.alt)}</p>${b.parentElement.querySelector('figcaption')?.outerHTML||''}`;
  viewer.showModal()
 });
@@ -33,20 +33,44 @@ const home=()=>`<div class="identity">
 <div class="band"><section><div><img class="portrait" width="176" height="176" src="alberto-averna.jpg" alt="Alberto Averna"><small>About me</small><h2>Learning the brain’s language</h2>${profiles}</div>
 <div class="prose">${bio.map(t=>'<p>'+esc(t)+'</p>').join('')}</div></section></div>
 ${historyBlock()}<section><div class="row"><h2>Selected publications</h2><a class="textlink" href="/publications/">Browse publications</a></div>${papers.filter(p=>[42648906,41556550,40079832].includes(+p[0])).map(p=>paper(p,true)).join('')}</section>`;
+const researchFigures={
+ beta:['Amplitude and frequency modulation of subthalamic beta rhythms off and on medication.',36241667,'Averna et al. · npj Parkinson’s Disease, 2022'],
+ topography:['The subthalamic nucleus mapped by frequency band. Movement Disorders, June 2023 cover.',36987385,'Averna et al. · Movement Disorders, 2023'],
+ propagation:['Movement-related shifts in the location of peak activity within the subthalamic nucleus.',41556550,'Averna et al. · Brain, 2026'],
+ trigger:['A neural spike triggers stimulation of the primary somatosensory cortex (S1) 10 ms later.',34165137,'Averna et al. · Cerebral Cortex, 2021']
+};
+function researchFigure(key){
+ const [alt,id,label]=researchFigures[key];
+ return `<figure><button class="zoom" data-art="${key}" aria-label="Enlarge figure: ${esc(alt)}"><img loading="lazy" src="research-art/${key}.webp" alt="${esc(alt)}"><span aria-hidden="true">⤢</span></button><figcaption><a href="${link(id)}">${esc(label)} ↗</a></figcaption></figure>`
+}
 function research(){
- const themes=[
-  ['Neurophysiological biomarkers',[
-   ['Amplitude and frequency','Brain rhythms vary in amplitude and frequency over time. I study how these variations relate to symptoms and treatment response. In Parkinson’s disease, for example, I investigate what changes in the amplitude and frequency of beta rhythms reveal about the effects of medication.',36241667,37285747],
-   ['Spatial organisation','Where a signal is recorded matters. I map where different rhythms are strongest and how activity spreads through the brain during movement. These patterns may help identify where stimulation is most likely to improve a particular symptom.',41556550,36987385],
-   ['From the clinic to the home','A signal that tracks medication effects in the clinic may also change with movement or sleep. I combine weeks of brain recordings from implanted devices with wearable sensor data and medication diaries to find out which biomarkers remain reliable in daily life.',42648906,40079832]
-  ]],
-  ['Closed-loop technologies',[
-   ['Using brain activity to guide stimulation','Closed-loop systems use feedback from the brain to adjust stimulation as a person’s needs change. My work connects experimental studies of how the brain responds to stimulation with the development of adaptive deep brain stimulation. The challenge is to decide which signals to follow, when to intervene and how much stimulation to deliver.',35220964,31832642]
-  ]]
- ];
+ const step=(index,topic,title,paragraphs,media)=>`<article class="entry journey"><div><small>${index} · ${topic}</small><h3>${title}</h3>${paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')}</div><div class="plates">${media}</div></article>`;
  return `<section><small>Research &amp; innovation</small><h1>Towards a dialogue with the brain</h1>
- <div class="vision"><p class="lead">My research focuses on personalised neuromodulation for people with brain disorders.</p><p>I study how patterns of brain activity reflect symptoms and responses to treatment. My goal is to use these patterns as feedback to guide stimulation, tailoring therapy to each person and to changes in their condition over time.</p></div>
- ${themes.map(([name,projects])=>`<h2 class="theme">${name}</h2>${projects.map(([title,body,id,related])=>`<article class="entry"><div><h3>${title}</h3><p>${body}</p><div class="profiles"><a href="${link(id)}">Read the study</a><a href="${link(related)}">Related work</a></div></div>${art(id)}</article>`).join('')}`).join('')}</section>`
+ <div class="vision"><p class="lead">My research focuses on developing personalised neuromodulation therapies for people with brain disorders.</p><p>I believe that understanding how the brain communicates is the first step towards learning how to interact with it. By deciphering the patterns of brain activity that encode physiological and pathological states, we can develop neurotechnologies that adapt to the changing needs of each individual.</p></div>
+ <h2 class="theme">Neurophysiological biomarkers</h2>
+ ${step('01','Frequency &amp; amplitude','Decoding the brain’s language',[
+ 'The brain speaks many languages. Its electrical activity is composed of rhythms at different frequencies, each contributing to the way information is encoded and exchanged across the nervous system.',
+ 'These rhythms reflect fundamental physiological processes, from movement to sleep. In neurological disorders, alterations in these patterns can also provide insights into the mechanisms underlying clinical symptoms.',
+ 'In Parkinson’s disease, for example, abnormal activity in the beta frequency band is associated with two cardinal motor symptoms, slowness of movement and rigidity. My research explores how changes in the amplitude and frequency of these rhythms can reveal a person’s clinical state and response to treatment.'
+ ],researchFigure('beta'))}
+ ${step('02','Space &amp; dynamics','The spatial organisation of brain rhythms',[
+ 'Understanding the brain’s language also means understanding where it is spoken.',
+ 'Different brain rhythms have preferred anatomical locations, reflecting the functional organisation of the brain. Even within small structures deep in the brain, distinct frequencies can be mapped to different regions.',
+ 'Interestingly, this organisation is dynamic. As we move, the locations where certain rhythms are strongest shift across anatomical regions. This spatial reorganisation may allow the brain to flexibly recruit neural resources and adapt to the demands of ongoing behaviour.',
+ 'My research investigates how these dynamics are altered in neurological disorders and how they can inform more precise and personalised stimulation therapies.'
+ ],'<div class="spatial-pair">'+researchFigure('topography')+researchFigure('propagation')+'</div>')}
+ ${step('03','Time &amp; context','From the clinic to everyday life',[
+ 'Brain activity continuously evolves throughout the day, shaped by what we do, how we feel and the treatments we receive.',
+ 'Advances in implantable neurotechnologies now allow us to record brain activity over weeks and months, while people go about their daily lives.',
+ 'By combining these recordings with wearable sensors and clinical information, I investigate how medication, different stimulation strategies, physical activity and physiological states such as sleep shape brain activity over time.',
+ 'Understanding these interactions is essential to identify biomarkers that remain meaningful in everyday life and can guide treatment beyond the clinical setting.'
+ ],art(42648906)+'<div class="profiles"><a href="'+link(42648906)+'">Sleep architecture ↗</a><a href="'+link(40079832)+'">Medication cycles ↗</a></div>')}
+ <h2 class="theme">Closed-loop technologies</h2>
+ ${step('04','Feedback &amp; stimulation','Using brain activity to guide stimulation',[
+ 'Closed-loop systems use feedback from the brain to adjust stimulation as a person’s needs change.',
+ 'My work connects experimental studies of how the brain responds to stimulation with the development of adaptive deep brain stimulation.',
+ 'The challenge is to decide which signals to follow, when to intervene and how much stimulation to deliver.'
+ ],researchFigure('trigger'))}</section>`
 }
 function expertise(){
  const skills=[
