@@ -26,8 +26,10 @@ function historyBlock(){
 const paper=([id,y,j,t,a],featured=false)=>`<article class="entry">${art(id)}<div><small>${y} &nbsp; / &nbsp; ${esc(j)}</small><h3><a href="${link(id)}">${esc(t)}</a></h3>${featured?'<p class="finding">'+esc(highlights[id])+'</p>':''}<p>${esc(a).replace(/\bAverna A\b/g,'<strong>Averna A</strong>')}</p><a href="${link(id)}">View on PubMed</a></div></article>`;
 const profiles='<div class="profiles"><a href="https://orcid.org/0000-0001-9738-1281">ORCID</a><a href="https://www.scopus.com/authid/detail.uri?authorId=57219912392">Scopus</a><a href="https://pubmed.ncbi.nlm.nih.gov/?term=Averna+Alberto%5BFull+Author+Name%5D">PubMed</a><a href="https://www.researchgate.net/profile/Alberto_Averna">ResearchGate</a></div>';
 const home=()=>`<div class="identity">
-<h1>ALBERTO AVERNA, <span>PhD</span></h1>
-<div class="discipline">Neuroengineer <i></i> Neuroscientist</div></div>
+<h1>Alberto Averna<span>, PhD</span></h1>
+<div class="discipline">Neuroengineer <i></i> Neuroscientist</div>
+<p class="position">Senior Postdoctoral Researcher</p>
+<p class="affiliation">Bern University Hospital <span aria-hidden="true">|</span> <span>University of Bern, Switzerland</span></p></div>
 <div class="cover"><img src="cover.jpg" width="1400" height="350" fetchpriority="high" alt="Brain signals, a deep brain stimulation electrode and wearable sensors tracking movement and sleep"></div>
 <section class="welcome"><p>${esc(intro)}</p><div class="actions"><a class="cta" href="/research/">Explore research</a><a class="cta secondary" href="/publications/">Publications</a></div></section>
 <div class="band"><section><div><img class="portrait" width="176" height="176" src="alberto-averna.jpg" alt="Alberto Averna"><small>About me</small><h2>Learning the brain’s language</h2>${profiles}</div>
