@@ -1,6 +1,6 @@
 # Alberto Averna, PhD
 
-[Website](https://albertoaverna.github.io/) · [Publications](https://albertoaverna.github.io/#publications) · [Actions](https://github.com/albertoaverna/albertoaverna.github.io/actions)
+[Website](https://albertoaverna.github.io/) · [Publications](https://albertoaverna.github.io/publications/) · [Actions](https://github.com/albertoaverna/albertoaverna.github.io/actions)
 
 ## Aggiornare il sito da GitHub
 
@@ -12,7 +12,7 @@ Sul ramo master aprire il file, scegliere la matita, modificare solo il testo tr
 - dist/alberto-averna.jpg e dist/cover.jpg sono ritratto e copertina. Per sostituirli mantenere nome e proporzioni.
 - dist/style.css contiene colori e caratteri.
 - dist/publications.js è una copia generata. Per intervenire sull’elenco usare pubmed.json.
-- Per vedere una copia locale eseguire `python3 -m http.server 8000 -d dist` e aprire http://localhost:8000/.
+- Per vedere una copia locale, in una copia temporanea della cartella con Node.js e Python 3 eseguire `python3 sync.py`, poi `python3 -m http.server 8000 -d dist` e aprire http://localhost:8000/.
 
 ## Pubblicazioni e immagini
 Ogni lunedì alle 05.17 UTC e a ogni push su master, sync.py cerca il nome completo e ORCID su PubMed, unisce gli ID inclusi ed esclude quelli in exclude di pubmed.json. Controllare periodicamente omonimie o lavori indicizzati con sole iniziali. Se i dati mancano, la build si ferma prima della pubblicazione. Il sito generato viene pubblicato nel ramo gh-pages. Eseguire sync.py solo in una copia di build.
@@ -33,3 +33,7 @@ A ogni build si aggiungono ai quattro contenuti fissi fino a otto estratti di po
 ## Figure dei metodi
 
 Le figure pubblicate sono originali non modificate. Ogni scheda rimanda alla figura su PubMed Central e alla sua licenza. Per i riferimenti vedere methods.json, che associa il PMID alla fonte e alla firma SHA-256 del file. Per aggiungere nuove figure scegliere lo schema metodologico dopo aver letto la didascalia. Il numero della figura varia da articolo ad articolo. Per articoli privi di figura metodologica la scheda resta testuale. Le immagini con licenza CC BY-NC-ND sono incluse per uso accademico non commerciale e non rientrano nella licenza del codice.
+
+## Pagine e indicizzazione
+
+A ogni pubblicazione sync.py esegue build.cjs con Node.js per generare le pagine HTML, gli URL canonici, i dati strutturati, robots.txt e sitemap.xml. Modificare i sorgenti su master. I vecchi collegamenti con # continuano a funzionare. La mappa del sito è disponibile su https://albertoaverna.github.io/sitemap.xml.

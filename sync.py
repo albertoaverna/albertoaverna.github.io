@@ -80,6 +80,7 @@ def build(rows):
     for asset in ('profile.js','data.js','publications.js','app.js','style.css'):
         version=hashlib.sha256((dist/asset).read_bytes()).hexdigest()[:12]
         html=re.sub('"'+re.escape(asset)+r'(?:\?v=[a-f0-9]+)?"','"'+asset+'?v='+version+'"',html)
-    index.write_text(html)
+    import subprocess
+    subprocess.run(['node',str(root/'build.cjs')],input=html,text=True,check=True)
     print(len(rows),'papers,',len(figures),'figures')
 if __name__=='__main__':build(fetch())

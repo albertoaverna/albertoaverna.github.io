@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), page=$('#page'), link=id=>'https://pubmed.ncbi.nlm.nih.gov/'+id+'/',esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const $=s=>document.querySelector(s), page=typeof document==='undefined'?null:$('#page'), link=id=>'https://pubmed.ncbi.nlm.nih.gov/'+id+'/',esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 
 function art(id){
  const f=figures[id];
@@ -7,6 +7,7 @@ function art(id){
  const credit=f.source&&p?`<figcaption><a href="${esc(f.source)}">Fig. ${f.number} · ${esc(p[4].split(',')[0])} et al. (${p[1]})</a> · <a href="https://creativecommons.org/licenses/${f.license}/4.0/">CC ${f.license.toUpperCase()} 4.0</a></figcaption>`:'';
  return `<figure><button class="zoom" data-img="${id}" aria-label="Enlarge methods figure for PMID ${id}"><img loading="lazy" src="${esc(f.src)}" alt="${esc(f.alt)}"><span aria-hidden="true">⤢</span></button>${credit}</figure>`
 }
+if(page){
 const viewer=document.createElement('dialog');
 viewer.setAttribute('aria-label','Methods figure');
 document.body.append(viewer);
@@ -18,6 +19,7 @@ page.addEventListener('click',e=>{
  viewer.showModal()
 });
 addEventListener('hashchange',()=>viewer.close());
+}
 function historyBlock(){
  return '<section class="history">'+Object.entries(timeline).map(([heading,items])=>`<div><h2>${esc(heading)}</h2><ol>${items.map(([year,title,place,location])=>`<li><small>${esc(year)}</small><h3>${esc(title)}</h3><p>${esc(place)}</p><p>${esc(location)}</p></li>`).join('')}</ol></div>`).join('')+'</section>'
 }
@@ -27,10 +29,10 @@ const home=()=>`<div class="identity">
 <h1>ALBERTO AVERNA, <span>PhD</span></h1>
 <div class="discipline">Neuroengineer <i></i> Neuroscientist</div></div>
 <div class="cover"><img src="cover.jpg" width="1400" height="350" fetchpriority="high" alt="Brain signals, a deep brain stimulation electrode and wearable sensors tracking movement and sleep"></div>
-<section class="welcome"><p>${esc(intro)}</p><div class="actions"><a class="cta" href="#research">Explore research</a><a class="cta secondary" href="#publications">Publications</a></div></section>
+<section class="welcome"><p>${esc(intro)}</p><div class="actions"><a class="cta" href="/research/">Explore research</a><a class="cta secondary" href="/publications/">Publications</a></div></section>
 <div class="band"><section><div><img class="portrait" width="176" height="176" src="alberto-averna.jpg" alt="Alberto Averna"><small>About me</small><h2>Learning the brain’s language</h2>${profiles}</div>
 <div class="prose">${bio.map(t=>'<p>'+esc(t)+'</p>').join('')}</div></section></div>
-${historyBlock()}<section><div class="row"><h2>Selected publications</h2><a class="textlink" href="#publications">Browse publications</a></div>${papers.filter(p=>[42648906,41556550,40079832].includes(+p[0])).map(p=>paper(p,true)).join('')}</section>`;
+${historyBlock()}<section><div class="row"><h2>Selected publications</h2><a class="textlink" href="/publications/">Browse publications</a></div>${papers.filter(p=>[42648906,41556550,40079832].includes(+p[0])).map(p=>paper(p,true)).join('')}</section>`;
 function research(){
  const themes=[
   ['Neurophysiological biomarkers',[
@@ -58,26 +60,36 @@ function expertise(){
  return `<section><small>Expertise</small><h1>From neural recordings to clinical studies</h1><div class="skills">${skills.map(([title,body,line])=>`<article><svg aria-hidden="true" viewBox="0 0 48 40"><path d="${line}"/></svg><h2>${title}</h2><p>${body}</p></article>`).join('')}</div></section>
  <section class="resource"><small>Open tools</small><h2>Work in progress</h2></section>`
 }
-function publications(){
- page.innerHTML=`<section><small>Research archive</small><h1>Publications</h1>${profiles}<div class="tools"><input id="q" type="search" aria-label="Search papers" placeholder="Search by title, author, journal or PMID"><select id="year" aria-label="Publication year"><option value="">All years</option>${[...new Set(papers.map(p=>p[1]))].sort((a,b)=>b-a).map(y=>'<option>'+y+'</option>').join('')}</select><select id="order" aria-label="Sort by date"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></div><div id="count" tabindex="-1" aria-live="polite"></div><div class="pager"></div><div id="list"></div><div class="pager"></div></section>`;
+const pubPath=n=>n===1?'/publications/':'/publications/page/'+n+'/';
+function publicationMarkup(n){
+ const start=(n-1)*8, end=Math.min(start+8,papers.length);
+ const pages=Array.from({length:Math.ceil(papers.length/8)},(_,i)=>'<a href="'+pubPath(i+1)+'" '+(i+1===n?'aria-current="page"':'')+'>'+(i+1)+'</a>').join(' ');
+ return `<section><small>Research archive</small><h1>Publications</h1>${profiles}<div class="tools"><input id="q" type="search" aria-label="Search papers" placeholder="Search by title, author, journal or PMID"><select id="year" aria-label="Publication year"><option value="">All years</option>${[...new Set(papers.map(p=>p[1]))].sort((a,b)=>b-a).map(y=>'<option>'+y+'</option>').join('')}</select><select id="order" aria-label="Sort by date"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select></div><div id="count" tabindex="-1" aria-live="polite">${start+1}–${end} of ${papers.length} papers</div><div class="pager">${pages}</div><div id="list">${papers.slice(start,end).map(r=>paper(r)).join('')}</div><div class="pager">${pages}</div></section>`;
+}
+function publications(initial=1){
+ page.innerHTML=publicationMarkup(initial);
  function update(n=1){
   const rows=papers.filter(p=>(!$('#year').value||p[1]==$('#year').value)&&p.join(' ').toLowerCase().includes($('#q').value.trim().toLowerCase()));
   if($('#order').value==='asc')rows.reverse();
   const start=(n-1)*8, end=Math.min(start+8,rows.length), total=Math.ceil(rows.length/8);
   $('#count').textContent=rows.length?(start+1)+'–'+end+' of '+rows.length+' papers':'0 papers';
   $('#list').innerHTML=rows.slice(start,end).map(p=>paper(p)).join('')||'<p>No papers found. Try a different term or year.</p>';
-  const btn=(i,label)=>'<button aria-label="Page '+i+'" data-n="'+i+'" '+(i===n?'aria-current="page"':i<1||i>total?'disabled':'')+'>'+label+'</button>';
+  const filtered=$('#q').value||$('#year').value||$('#order').value==='asc';
+  const btn=(i,label)=>!filtered&&i>0&&i<=total?'<a aria-label="Page '+i+'" href="'+pubPath(i)+'" '+(i===n?'aria-current="page"':'')+'>'+label+'</a>':'<button aria-label="Page '+i+'" data-n="'+i+'" '+(i===n?'aria-current="page"':i<1||i>total?'disabled':'')+'>'+label+'</button>';
   for(const bar of page.querySelectorAll('.pager')){
    bar.innerHTML=total>1?btn(n-1,'←')+Array.from({length:total},(_,k)=>btn(k+1,k+1)).join('')+btn(n+1,'→'):'';
    bar.onclick=e=>{if(e.target.dataset.n){update(+e.target.dataset.n);$('#count').focus({preventScroll:true});$('#count').scrollIntoView()}}
   }
   
  }
- $('#q').oninput=$('#year').onchange=$('#order').onchange=()=>update();update()
+ $('#q').oninput=$('#year').onchange=$('#order').onchange=()=>update();update(initial)
+}
+function contactMarkup(){
+ return `<section class="contact split"><div><small>Contact</small><h1>Get in touch</h1><p>For research collaborations, speaking invitations or professional opportunities, send me a message.</p><p>Department of Neurology<br>Inselspital, Bern University Hospital<br>Bern, Switzerland</p><a class="textlink" href="mailto:${settings.email}">${settings.email}</a></div>
+<form method="post"><label>Name<input name="name" autocomplete="name" required maxlength="100"></label><label>Email<input type="email" name="email" autocomplete="email" required maxlength="150"></label><label>Subject<input name="subject" required maxlength="140"></label><label>Message<textarea name="message" required maxlength="1200"></textarea></label><p>Please do not include patient information or personal medical details.</p><button class="cta">${settings.endpoint?'Send message':'Open email draft'}</button><p role="status">${settings.endpoint?'':'Review and send the draft in your email app.'}</p></form></section>`;
 }
 function contact(){
- page.innerHTML=`<section class="contact split"><div><small>Contact</small><h1>Get in touch</h1><p>For research collaborations, speaking invitations or professional opportunities, send me a message.</p><p>Department of Neurology<br>Inselspital, Bern University Hospital<br>Bern, Switzerland</p><a class="textlink" href="mailto:${settings.email}">${settings.email}</a></div>
-<form method="post"><label>Name<input name="name" autocomplete="name" required maxlength="100"></label><label>Email<input type="email" name="email" autocomplete="email" required maxlength="150"></label><label>Subject<input name="subject" required maxlength="140"></label><label>Message<textarea name="message" required maxlength="1200"></textarea></label><p>Please do not include patient information or personal medical details.</p><button class="cta">${settings.endpoint?'Send message':'Open email draft'}</button><p role="status">${settings.endpoint?'':'Review and send the draft in your email app.'}</p></form></section>`;
+ page.innerHTML=contactMarkup();
  const f=$('form');if(settings.endpoint)f.action=settings.endpoint;else f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));location.href='mailto:'+settings.email+'?subject='+encodeURIComponent(v.subject)+'&body='+encodeURIComponent(v.message+'\n\n'+v.name+'\n'+v.email);f.querySelector('[role=status]').textContent='If your email app did not open, copy your message and email '+settings.email+'.'}
 }
 function updates(){
@@ -95,6 +107,7 @@ function updates(){
  <div class="post-links"><button data-post="${esc(urn)}">Show post</button><a href="${esc(url)}">LinkedIn ↗</a>${id?'<a href="'+link(id)+'">Paper ↗</a>':''}</div>
  </article>`}).join('')}</div></section>`
 }
+if(page){
 page.addEventListener('error',e=>{if(e.target.matches?.('.post-media img'))e.target.parentElement.remove()},true);
 const postDialog=document.createElement('dialog');
 postDialog.setAttribute('aria-label','LinkedIn post');
@@ -109,10 +122,14 @@ page.addEventListener('click',e=>{
  postDialog.innerHTML=`<div><a href="https://www.linkedin.com/feed/update/${urn}/" target="_blank" rel="noopener">Open on LinkedIn ↗</a><button aria-label="Close post">Close ×</button></div><iframe title="Original LinkedIn post" src="https://www.linkedin.com/embed/feed/update/${urn}" allowfullscreen></iframe>`;
  postDialog.showModal()
 });
-function render(){
- let route=location.hash.slice(1)||'home';if(!['research','expertise','publications','news','contact'].includes(route))route='home';
- document.body.dataset.page=route;document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- document.title='Alberto Averna, PhD | '+(route==='home'?'Neuroengineering':route[0].toUpperCase()+route.slice(1));
- if(route==='publications')publications();else if(route==='contact')contact();else if(route==='news')page.innerHTML=updates();else page.innerHTML=route==='home'?home():route==='expertise'?expertise():research();;scrollTo(0,0)
 }
-addEventListener('hashchange',render);render()
+if(page){
+ const legacy=()=>{const old=location.hash.slice(1);if(['home','research','expertise','publications','news','contact'].includes(old))location.replace(old==='home'?'/':'/'+old+'/')};
+ addEventListener('hashchange',legacy);
+ legacy();
+ const route=document.body.dataset.page;
+ if(route==='publications')publications(Number(document.body.dataset.number)||1);
+ if(route==='contact')contact();
+ if(!route)page.innerHTML=home();
+ for(const img of document.querySelectorAll('.post-media img'))if(img.complete&&!img.naturalWidth)img.parentElement.remove();
+}
